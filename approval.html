@@ -18,6 +18,7 @@
   .otp { background:var(--otp-bg); border-radius:10px; padding:14px; text-align:center; margin-bottom:18px; }
   .otp small { display:block; color:var(--muted); font-size:13px; }
   .otp b { display:block; font-size:34px; letter-spacing:8px; color:var(--accent); font-variant-numeric:tabular-nums; }
+  h2 { font-size:14px; margin:18px 0 4px; color:var(--accent); }
   dl { margin:0; }
   .row { display:flex; justify-content:space-between; gap:12px; padding:9px 0; border-top:1px solid var(--line); }
   dt { color:var(--muted); }
@@ -54,18 +55,35 @@
     for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
     var d = JSON.parse(new TextDecoder('utf-8').decode(bytes));
 
-    var rows = [
-      ['Salesperson', d.sp],
-      ['Branch', d.br],
-      ['Total Amount', d.ta],
-      ['Discount Amount', d.da],
-      ['Discount', d.dp != null && d.dp !== '' ? d.dp + '%' : '']
-    ];
-    var html = '<div class="otp"><small>OTP</small><b>' + esc(d.otp) + '</b></div><dl>';
-    rows.forEach(function (r) {
-      if (r[1] != null && r[1] !== '') html += '<div class="row"><dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd></div>';
-    });
-    html += '</dl><p class="note">Please verify and share the OTP to approve this sale.</p>';
+    function rowsHtml(rows) {
+      var h = '<dl>';
+      rows.forEach(function (r) {
+        if (r[1] != null && r[1] !== '') h += '<div class="row"><dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd></div>';
+      });
+      return h + '</dl>';
+    }
+    var html = '<div class="otp"><small>OTP</small><b>' + esc(d.otp) + '</b></div>';
+    html += rowsHtml([['Salesperson', d.sp], ['Branch', d.br]]);
+    // Modified by Naiju on 18-11-2026 : every line item - it = [[code, sales value, cost, tag price, disc amt, disc %], ...]
+    if (d.it && d.it.length) {
+      d.it.forEach(function (x, n) {
+        html += '<h2>Item ' + (n + 1) + (x[0] ? ' &middot; ' + esc(x[0]) : '') + '</h2>';
+        html += rowsHtml([
+          ['Sales Value', x[1]],
+          ['Cost', x[2]],
+          ['Tag Price', x[3]],
+          ['Discount Amount', x[4]],
+          ['Discount', x[5] != null && x[5] !== '' ? x[5] + '%' : '']
+        ]);
+      });
+    } else {
+      html += rowsHtml([
+        ['Sales Value', d.ta],
+        ['Discount Amount', d.da],
+        ['Discount', d.dp != null && d.dp !== '' ? d.dp + '%' : '']
+      ]);
+    }
+    html += '<p class="note">Please verify and share the OTP to approve this sale.</p>';
     box.innerHTML = html;
   } catch (e) {
     box.innerHTML = '<p class="error">This approval link is incomplete or invalid. Please use the OTP in the SMS.</p>';
