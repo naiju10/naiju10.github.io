@@ -18,7 +18,15 @@
   .otp { background:var(--otp-bg); border-radius:10px; padding:14px; text-align:center; margin-bottom:18px; }
   .otp small { display:block; color:var(--muted); font-size:13px; }
   .otp b { display:block; font-size:34px; letter-spacing:8px; color:var(--accent); font-variant-numeric:tabular-nums; }
-  h2 { font-size:14px; margin:18px 0 4px; color:var(--accent); }
+  h2 { font-size:14px; margin:18px 0 8px; color:var(--accent); }
+  main { max-width:640px; }
+  .tbl { overflow-x:auto; -webkit-overflow-scrolling:touch; border:1px solid var(--line); border-radius:10px; }
+  table { border-collapse:collapse; width:100%; font-size:14px; font-variant-numeric:tabular-nums; }
+  th, td { padding:8px 10px; text-align:right; white-space:nowrap; border-bottom:1px solid var(--line); }
+  th { color:var(--muted); font-weight:600; font-size:12px; background:var(--otp-bg); }
+  td { font-weight:600; }
+  .l { text-align:left; }
+  tbody tr:last-child td { border-bottom:0; }
   dl { margin:0; }
   .row { display:flex; justify-content:space-between; gap:12px; padding:9px 0; border-top:1px solid var(--line); }
   dt { color:var(--muted); }
@@ -65,17 +73,17 @@
     var html = '<div class="otp"><small>OTP</small><b>' + esc(d.otp) + '</b></div>';
     html += rowsHtml([['Salesperson', d.sp], ['Branch', d.br]]);
     // Modified by Naiju on 18-11-2026 : every line item - it = [[code, sales value, cost, tag price, disc amt, disc %], ...]
+    // Modified by Naiju on 18-11-2026 : items row wise in a table (one row per item)
     if (d.it && d.it.length) {
+      html += '<h2>Items (' + d.it.length + ')</h2><div class="tbl"><table><thead><tr>'
+        + '<th class="l">#</th><th class="l">Item</th><th>Sales Value</th><th>Cost</th><th>Tag Price</th><th>Disc Amt</th><th>Disc %</th>'
+        + '</tr></thead><tbody>';
       d.it.forEach(function (x, n) {
-        html += '<h2>Item ' + (n + 1) + (x[0] ? ' &middot; ' + esc(x[0]) : '') + '</h2>';
-        html += rowsHtml([
-          ['Sales Value', x[1]],
-          ['Cost', x[2]],
-          ['Tag Price', x[3]],
-          ['Discount Amount', x[4]],
-          ['Discount', x[5] != null && x[5] !== '' ? x[5] + '%' : '']
-        ]);
+        html += '<tr><td class="l">' + (n + 1) + '</td><td class="l">' + esc(x[0]) + '</td>'
+          + '<td>' + esc(x[1]) + '</td><td>' + esc(x[2]) + '</td><td>' + esc(x[3]) + '</td>'
+          + '<td>' + esc(x[4]) + '</td><td>' + esc(x[5]) + '%</td></tr>';
       });
+      html += '</tbody></table></div>';
     } else {
       html += rowsHtml([
         ['Sales Value', d.ta],
