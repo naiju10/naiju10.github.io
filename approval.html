@@ -76,19 +76,26 @@
     // Modified by Naiju on 18-11-2026 : items row wise in a table (one row per item)
     if (d.it && d.it.length) {
       html += '<h2>Items (' + d.it.length + ')</h2><div class="tbl"><table><thead><tr>'
-        + '<th class="l">#</th><th class="l">Item</th><th>Sales Value</th><th>Cost</th><th>Tag Price</th><th>Disc Amt</th><th>Disc %</th>'
+        + '<th class="l">#</th><th class="l">Item</th><th>Sales Value</th><th>Cost</th><th>Tag Price</th><th>Disc Amt</th><th>Disc %</th><th>Ageing (Days)</th>'
         + '</tr></thead><tbody>';
       d.it.forEach(function (x, n) {
         html += '<tr><td class="l">' + (n + 1) + '</td><td class="l">' + esc(x[0]) + '</td>'
           + '<td>' + esc(x[1]) + '</td><td>' + esc(x[2]) + '</td><td>' + esc(x[3]) + '</td>'
-          + '<td>' + esc(x[4]) + '</td><td>' + esc(x[5]) + '%</td></tr>';
+          + '<td>' + esc(x[4]) + '</td><td>' + esc(x[5]) + '%</td>'
+          + '<td>' + (x.length > 6 && x[6] !== '' && x[6] != null ? esc(x[6]) : '-') + '</td></tr>'; // Modified by Naiju on 08-12-2026
       });
       html += '</tbody></table></div>';
+      // Added by Naiju on 19-11-2026
+      // Modified by Naiju on 24-11-2026
+      html += '<h2>Total</h2>' + rowsHtml([
+        ['Sales Value', d.ta],
+        ['Discount Amount', d.da]
+      ]);
     } else {
+      // Modified by Naiju on 24-11-2026
       html += rowsHtml([
         ['Sales Value', d.ta],
-        ['Discount Amount', d.da],
-        ['Discount', d.dp != null && d.dp !== '' ? d.dp + '%' : '']
+        ['Discount Amount', d.da]
       ]);
     }
     html += '<p class="note">Please verify and share the OTP to approve this sale.</p>';
