@@ -75,7 +75,8 @@
     // Modified by Naiju on 18-11-2026 : every line item - it = [[code, sales value, cost, tag price, disc amt, disc %], ...]
     // Modified by Naiju on 18-11-2026 : items row wise in a table (one row per item)
     if (d.it && d.it.length) {
-      html += '<h2>Items (' + d.it.length + ')</h2><div class="tbl"><table><thead><tr>'
+      var intTotItems = d.n && d.n > d.it.length ? d.n : d.it.length; // Added by Naiju on 21-12-2026
+      html += '<h2>Items (' + intTotItems + ')</h2><div class="tbl"><table><thead><tr>'
         + '<th class="l">#</th><th class="l">Item</th><th>Sales Value</th><th>Cost</th><th>Tag Price</th><th>Disc Amt</th><th>Disc %</th><th>Ageing (Days)</th>'
         + '</tr></thead><tbody>';
       d.it.forEach(function (x, n) {
@@ -85,6 +86,8 @@
           + '<td>' + (x.length > 6 && x[6] !== '' && x[6] != null ? esc(x[6]) : '-') + '</td></tr>'; // Modified by Naiju on 08-12-2026
       });
       html += '</tbody></table></div>';
+      // Added by Naiju on 21-12-2026 : only the first 5 items come in the link (SMS length limit)
+      if (intTotItems > d.it.length) html += '<p class="note">+ ' + (intTotItems - d.it.length) + ' more item(s) - see the bill in POS.</p>';
       // Added by Naiju on 19-11-2026
       // Modified by Naiju on 24-11-2026
       html += '<h2>Total</h2>' + rowsHtml([
