@@ -54,7 +54,7 @@
     });
   }
   try {
-    var hash = location.hash.replace(/^#/, '');
+    var hash = (new URLSearchParams(location.search).get('d') || location.hash.replace(/^#/, '')).trim();
     if (!hash) throw new Error('empty');
     var b64 = hash.replace(/-/g, '+').replace(/_/g, '/');
     while (b64.length % 4) b64 += '=';
